@@ -1,0 +1,6 @@
+{
+  "name": "The Spiritual Tree",
+  "description": "Interactive B-Tree workspace for contemplative virtues and structured inquiry hierarchies.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,835 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Spiritual Tree — B-Tree Workspace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="dcc6f21e7392f782===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D97707',
+        'success': '#1B6E4B',
+        'on-success': '#FFFFFF',
+        'light-primary': '#004353',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#165B6E',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEDE3',
+        'light-on-secondary-container': '#4D2600',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8F9FB',
+        'light-on-background': '#191C1E',
+        'light-surface': '#F8F9FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F6',
+        'light-surface-container': '#ECEEF0',
+        'light-surface-container-high': '#E6E8EA',
+        'light-surface-container-highest': '#E0E3E5',
+        'light-on-surface': '#191C1E',
+        'light-surface-variant': '#DBE4E8',
+        'light-on-surface-variant': '#40484B',
+        'light-outline': '#70787C',
+        'light-outline-variant': '#BFC8CC',
+        'dark-primary': '#93CFE5',
+        'dark-on-primary': '#003543',
+        'dark-primary-container': '#165B6E',
+        'dark-on-primary-container': '#95D1E7',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#D97707',
+        'dark-on-secondary-container': '#3C1C00',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101415',
+        'dark-on-background': '#E0E3E5',
+        'dark-surface': '#101415',
+        'dark-surface-container-lowest': '#0B0F10',
+        'dark-surface-container-low': '#191C1E',
+        'dark-surface-container': '#1D2022',
+        'dark-surface-container-high': '#272A2C',
+        'dark-surface-container-highest': '#323537',
+        'dark-on-surface': '#E0E3E5',
+        'dark-surface-variant': '#40484B',
+        'dark-on-surface-variant': '#BFC8CC',
+        'dark-outline': '#8A9296',
+        'dark-outline-variant': '#40484B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'node-enter': '220ms',
+        'node-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'node-enter': '0ms',
+        'node-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'node-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'node-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    @keyframes nodeEnter {
+      0% {
+        opacity: 0;
+        transform: scale(0.92) translateY(-8px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes nodeExit {
+      0% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+    }
+
+    .animate-node-enter {
+      animation: nodeEnter 220ms cubic-bezier(0.2, 0, 0, 1) forwards;
+    }
+
+    .animate-node-exit {
+      animation: nodeExit 180ms cubic-bezier(0.3, 0, 1, 1) forwards;
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-node-enter,
+      .animate-node-exit {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Top Application Bar -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg py-gutter-md">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_tree</span>
+          </div>
+          <div>
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface leading-tight">The Spiritual Tree</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Interactive B-Tree Studio</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <!-- Neo4j / REST API Sync Indicator -->
+          <div id="sync-status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant">
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Neo4j connected" class="inline-block w-2 h-2 rounded-full bg-success"></span>
+            <span id="sync-status-text" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Neo4j · REST Synced</span>
+          </div>
+
+          <!-- JWT Auth Session Control -->
+          <button id="auth-trigger" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span id="auth-badge" data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-gutter-xs py-0.5 rounded-full bg-success text-on-success">
+              <span id="auth-badge-text" data-design-text-token="label-sm" class="font-label text-label-sm">JWT Active</span>
+            </span>
+            <span id="auth-user-email" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">maya@spiritualtree.io</span>
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">verified_user</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Tab Strip -->
+    <nav class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg" aria-label="B-Tree type selector">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-gutter-md">
+        <div id="tree-tablist" data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" role="tablist" aria-label="Sample B-Trees" class="flex items-center gap-gutter-sm pt-gutter-sm">
+          <!-- Tabs rendered dynamically -->
+        </div>
+
+        <div class="flex items-center gap-gutter-sm py-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Internal nodes: add/remove L &amp; R · Leaf nodes: edit only</span>
+          <button id="reset-tree-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Reset Sample</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Interactive B-Tree Canvas -->
+    <main class="flex-1 px-gutter-lg py-gutter-lg">
+      <div class="max-w-7xl mx-auto">
+        <!-- Active Tree Summary Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md mb-gutter-lg">
+          <div>
+            <h2 id="active-tree-title" data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Tree of Virtues</h2>
+            <p id="active-tree-subtitle" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Balanced binary hierarchy exploring contemplative virtues. Click Edit on any node to update its content.</p>
+          </div>
+          <div id="api-toast" class="hidden items-center gap-gutter-xs px-gutter-sm py-1 rounded bg-light-primary text-light-on-primary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">cloud_done</span>
+            <span id="api-toast-text" data-design-text-token="mono-sm" class="font-mono text-mono-sm">PATCH /api/nodes/N-01 · 200 OK</span>
+          </div>
+        </div>
+
+        <!-- Tree Stage Container -->
+        <section id="tree-stage" aria-live="polite" class="relative bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl overflow-x-auto min-h-[560px]">
+          <!-- SVG Connector Layer -->
+          <svg id="tree-connectors" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></svg>
+
+          <!-- Hierarchical Tree Levels -->
+          <div id="tree-levels" class="relative z-10 flex flex-col items-center gap-gutter-xl min-w-[920px]">
+            <!-- Levels rendered by JS -->
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- JWT Authentication Modal -->
+    <div id="auth-modal" hidden class="fixed inset-0 z-50 flex items-center justify-center bg-light-on-surface/40 p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+      <div class="w-full max-w-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-lg">
+        <div class="flex items-center justify-between mb-gutter-md">
+          <h3 id="auth-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">JWT Auth Microservice</h3>
+          <button id="close-auth-modal" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Close authentication dialog" class="inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <div id="auth-signed-in-view">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant mb-gutter-md">
+            Your session is authenticated via the Auth Microservice. All REST API requests to the Neo4j Node.js backend carry a signed Bearer JWT.
+          </p>
+          <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-sm mb-gutter-md">
+            <div data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant mb-gutter-xs">Active Bearer Token (Claims)</div>
+            <code data-design-text-token="mono-sm" class="block font-mono text-mono-sm text-light-on-surface break-all">sub: maya@spiritualtree.io · role: tree_editor · exp: 2h</code>
+          </div>
+          <div class="flex justify-end gap-gutter-sm">
+            <button id="sign-out-btn" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded border border-light-error-container bg-light-error-container text-light-on-error-container hover:bg-light-error hover:text-light-on-error transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Sign Out</span>
+            </button>
+          </div>
+        </div>
+
+        <form id="auth-signed-out-view" hidden class="flex flex-col gap-gutter-md">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+            Sign in to obtain a JWT token and unlock tree editing and Neo4j persistence.
+          </p>
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs w-full">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Email</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 pointer-events-none">mail</span>
+              <input id="login-email-input" type="email" value="maya@spiritualtree.io" required class="w-full pl-9 pr-gutter-sm py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            </div>
+          </label>
+          <div class="flex justify-end gap-gutter-sm">
+            <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Authenticate &amp; Issue JWT</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const initialTrees = {
+        virtues: {
+          id: 'virtues',
+          name: 'Tree of Virtues',
+          icon: 'account_tree',
+          subtitle: 'Balanced binary hierarchy exploring contemplative virtues. Internal nodes support left/right edits; leaf nodes are content-editable only.',
+          root: {
+            id: 'N-01',
+            title: 'Mindful Awareness',
+            content: 'Root principle of present attention.',
+            isLeafLocked: false,
+            left: {
+              id: 'N-02',
+              title: 'Compassion',
+              content: 'Active empathy toward all beings.',
+              isLeafLocked: false,
+              left: {
+                id: 'N-04',
+                title: 'Kind Speech',
+                content: 'Words rooted in clarity and care.',
+                isLeafLocked: true,
+                left: null,
+                right: null
+              },
+              right: {
+                id: 'N-05',
+                title: 'Generosity',
+                content: 'Giving freely without attachment.',
+                isLeafLocked: true,
+                left: null,
+                right: null
+              }
+            },
+            right: {
+              id: 'N-03',
+              title: 'Equanimity',
+              content: 'Steady balance through change.',
+              isLeafLocked: false,
+              left: {
+                id: 'N-06',
+                title: 'Patience',
+                content: 'Calm endurance in difficulty.',
+                isLeafLocked: true,
+                left: null,
+                right: null
+              },
+              right: {
+                id: 'N-07',
+                title: 'Inner Clarity',
+                content: 'Seeing reality free of distortion.',
+                isLeafLocked: true,
+                left: null,
+                right: null
+              }
+            }
+          }
+        },
+        knowledge: {
+          id: 'knowledge',
+          name: 'Tree of Knowledge',
+          icon: 'park',
+          subtitle: 'Structured inquiry B-Tree mapping foundational principles to lived contemplation.',
+          root: {
+            id: 'K-01',
+            title: 'First Principles',
+            content: 'Core axioms of reasoned inquiry.',
+            isLeafLocked: false,
+            left: {
+              id: 'K-02',
+              title: 'Empirical Study',
+              content: 'Testing ideas against observation.',
+              isLeafLocked: false,
+              left: {
+                id: 'K-04',
+                title: 'Observation',
+                content: 'Direct, unprejudiced measurement.',
+                isLeafLocked: true,
+                left: null,
+                right: null
+              },
+              right: {
+                id: 'K-05',
+                title: 'Hypothesis',
+                content: 'Falsifiable mental models.',
+                isLeafLocked: true,
+                left: null,
+                right: null
+              }
+            },
+            right: {
+              id: 'K-03',
+              title: 'Contemplation',
+              content: 'Reflective synthesis of meaning.',
+              isLeafLocked: true,
+              left: null,
+              right: null
+            }
+          }
+        }
+      };
+
+      function cloneTrees(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      let trees = cloneTrees(initialTrees);
+      let activeTreeId = 'virtues';
+      let editingNodeId = null;
+      let enteringNodeId = null;
+      let isAuthenticated = true;
+      let userEmail = 'maya@spiritualtree.io';
+      let nodeCounter = 8;
+
+      const tablistEl = document.getElementById('tree-tablist');
+      const treeLevelsEl = document.getElementById('tree-levels');
+      const connectorsSvg = document.getElementById('tree-connectors');
+      const activeTitleEl = document.getElementById('active-tree-title');
+      const activeSubtitleEl = document.getElementById('active-tree-subtitle');
+      const apiToastEl = document.getElementById('api-toast');
+      const apiToastTextEl = document.getElementById('api-toast-text');
+      const authTriggerEl = document.getElementById('auth-trigger');
+      const authModalEl = document.getElementById('auth-modal');
+      const closeAuthModalEl = document.getElementById('close-auth-modal');
+      const authSignedInView = document.getElementById('auth-signed-in-view');
+      const authSignedOutView = document.getElementById('auth-signed-out-view');
+      const signOutBtn = document.getElementById('sign-out-btn');
+      const loginEmailInput = document.getElementById('login-email-input');
+      const authBadgeEl = document.getElementById('auth-badge');
+      const authBadgeTextEl = document.getElementById('auth-badge-text');
+      const authUserEmailEl = document.getElementById('auth-user-email');
+      const resetTreeBtn = document.getElementById('reset-tree-btn');
+
+      let toastTimer = null;
+      function showApiToast(method, endpoint) {
+        apiToastTextEl.textContent = method + ' ' + endpoint + ' · 200 OK';
+        apiToastEl.classList.remove('hidden');
+        apiToastEl.classList.add('inline-flex');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          apiToastEl.classList.add('hidden');
+          apiToastEl.classList.remove('inline-flex');
+        }, 2600);
+      }
+
+      function countNodes(node) {
+        if (!node) return 0;
+        return 1 + countNodes(node.left) + countNodes(node.right);
+      }
+
+      function findNodeAndParent(node, targetId, parent) {
+        if (!node) return null;
+        if (node.id === targetId) return { node: node, parent: parent || null };
+        return findNodeAndParent(node.left, targetId, node) || findNodeAndParent(node.right, targetId, node);
+      }
+
+      function renderTabs() {
+        tablistEl.innerHTML = '';
+        Object.keys(trees).forEach(function (key) {
+          const tree = trees[key];
+          const isSelected = key === activeTreeId;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('role', 'tab');
+          btn.id = 'tab-' + key;
+          btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          btn.setAttribute('aria-controls', 'tree-stage');
+          btn.tabIndex = isSelected ? 0 : -1;
+          btn.className = isSelected
+            ? 'inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm border-b-2 border-light-primary text-light-primary bg-light-surface-container-lowest rounded-t transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary'
+            : 'inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low rounded-t transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary';
+
+          btn.innerHTML =
+            '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">' + tree.icon + '</span>' +
+            '<span data-design-text-token="label-lg" class="font-label text-label-lg">' + tree.name + '</span>' +
+            '<span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center px-gutter-sm py-0.5 rounded-full bg-light-surface-variant text-light-on-surface-variant tabular-nums">' +
+              '<span data-design-text-token="label-sm" class="font-label text-label-sm">' + countNodes(tree.root) + '</span>' +
+            '</span>';
+
+          btn.addEventListener('click', function () {
+            if (activeTreeId !== key) {
+              activeTreeId = key;
+              editingNodeId = null;
+              enteringNodeId = null;
+              renderAll();
+              showApiToast('GET', '/api/trees/' + key);
+            }
+          });
+          tablistEl.appendChild(btn);
+        });
+      }
+
+      function buildLevels(root) {
+        const levels = [];
+        function traverse(node, depth, slotIndex) {
+          if (!node) return;
+          if (!levels[depth]) levels[depth] = [];
+          levels[depth].push({ node: node, depth: depth, slotIndex: slotIndex });
+          traverse(node.left, depth + 1, slotIndex * 2);
+          traverse(node.right, depth + 1, slotIndex * 2 + 1);
+        }
+        traverse(root, 0, 0);
+        return levels;
+      }
+
+      function isLeafNode(node, depth) {
+        return Boolean(node.isLeafLocked) || (!node.left && !node.right && depth >= 2);
+      }
+
+      function createNodeCard(node, depth) {
+        const leaf = isLeafNode(node, depth);
+        const isRoot = depth === 0;
+        const isEditing = editingNodeId === node.id;
+
+        const article = document.createElement('article');
+        article.setAttribute('data-node-id', node.id);
+        article.setAttribute('data-component-id', leaf ? 'card-elevated' : 'card-action');
+        article.setAttribute('data-component-type', 'card');
+        article.setAttribute('data-component-variant', leaf ? 'elevated' : 'action');
+
+        let cardClasses = 'w-56 p-gutter-md rounded border bg-light-surface-container-lowest shadow-sm transition-colors duration-state-change ';
+        if (isRoot) {
+          cardClasses += 'border-light-primary ';
+        } else {
+          cardClasses += 'border-light-outline-variant ';
+        }
+        if (enteringNodeId === node.id) {
+          cardClasses += 'animate-node-enter ';
+        }
+        article.className = cardClasses;
+
+        // Header
+        const header = document.createElement('header');
+        header.className = 'flex items-center justify-between gap-gutter-sm mb-gutter-xs';
+
+        const idSpan = document.createElement('span');
+        idSpan.setAttribute('data-design-text-token', 'mono-sm');
+        idSpan.className = 'font-mono text-mono-sm ' + (isRoot ? 'text-light-primary' : 'text-light-on-surface-variant');
+        idSpan.textContent = node.id;
+
+        const rightHeader = document.createElement('div');
+        rightHeader.className = 'flex items-center gap-gutter-xs';
+
+        const roleBadge = document.createElement('span');
+        roleBadge.setAttribute('data-component-id', 'badge-status');
+        roleBadge.setAttribute('data-component-type', 'badge');
+        roleBadge.setAttribute('data-component-variant', 'status');
+        roleBadge.className = leaf
+          ? 'inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container'
+          : 'inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-surface-variant text-light-on-surface-variant';
+        roleBadge.innerHTML = '<span data-design-text-token="label-sm" class="font-label text-label-sm">' + (isRoot ? 'Root' : leaf ? 'Leaf' : 'Internal') + '</span>';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.setAttribute('data-component-id', 'button-icon');
+        editBtn.setAttribute('data-component-type', 'button');
+        editBtn.setAttribute('data-component-variant', 'icon');
+        editBtn.setAttribute('aria-label', 'Edit ' + node.title);
+        editBtn.disabled = !isAuthenticated;
+        editBtn.className = 'inline-flex items-center justify-center w-7 h-7 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface-container-low disabled:opacity-40';
+        editBtn.innerHTML = '<span class="material-symbols-outlined text-[15px]" aria-hidden="true">' + (isEditing ? 'close' : 'edit') + '</span>';
+        editBtn.addEventListener('click', function () {
+          editingNodeId = isEditing ? null : node.id;
+          renderTree();
+        });
+
+        rightHeader.appendChild(roleBadge);
+        rightHeader.appendChild(editBtn);
+        header.appendChild(idSpan);
+        header.appendChild(rightHeader);
+        article.appendChild(header);
+
+        // Body or Inline Edit Form
+        if (isEditing) {
+          const form = document.createElement('form');
+          form.className = 'flex flex-col gap-gutter-xs mt-gutter-xs';
+
+          const titleInput = document.createElement('input');
+          titleInput.type = 'text';
+          titleInput.value = node.title;
+          titleInput.required = true;
+          titleInput.setAttribute('aria-label', 'Node title');
+          titleInput.className = 'w-full px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-title text-title-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none';
+
+          const descInput = document.createElement('input');
+          descInput.type = 'text';
+          descInput.value = node.content;
+          descInput.required = true;
+          descInput.setAttribute('aria-label', 'Node description');
+          descInput.className = 'w-full px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none';
+
+          const formActions = document.createElement('div');
+          formActions.className = 'flex items-center justify-end gap-gutter-xs mt-gutter-xs';
+
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'submit';
+          saveBtn.className = 'px-gutter-sm py-1 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container';
+          saveBtn.innerHTML = '<span data-design-text-token="label-sm" class="font-label text-label-sm">Save</span>';
+
+          formActions.appendChild(saveBtn);
+          form.appendChild(titleInput);
+          form.appendChild(descInput);
+          form.appendChild(formActions);
+
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            node.title = titleInput.value.trim() || node.title;
+            node.content = descInput.value.trim() || node.content;
+            editingNodeId = null;
+            renderTree();
+            showApiToast('PATCH', '/api/nodes/' + node.id);
+          });
+
+          article.appendChild(form);
+        } else {
+          const bodyDiv = document.createElement('div');
+          bodyDiv.className = leaf ? '' : 'mb-gutter-sm';
+
+          const h3 = document.createElement('h3');
+          h3.setAttribute('data-design-text-token', 'title-md');
+          h3.className = 'font-title text-title-md text-light-on-surface text-balance';
+          h3.textContent = node.title;
+
+          const p = document.createElement('p');
+          p.setAttribute('data-design-text-token', 'body-md');
+          p.className = 'font-body text-body-md text-light-on-surface-variant text-pretty';
+          p.textContent = node.content;
+
+          bodyDiv.appendChild(h3);
+          bodyDiv.appendChild(p);
+          article.appendChild(bodyDiv);
+        }
+
+        // Footer: Add/Remove Left & Right ONLY on non-leaf nodes
+        if (!leaf && !isEditing) {
+          const footer = document.createElement('footer');
+          footer.className = 'flex items-center justify-between gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant';
+
+          // Left child action
+          const leftBtn = document.createElement('button');
+          leftBtn.type = 'button';
+          leftBtn.disabled = !isAuthenticated;
+          if (node.left) {
+            leftBtn.className = 'inline-flex items-center gap-1 px-gutter-xs py-1 rounded border border-light-error-container bg-light-error-container text-light-on-error-container hover:bg-light-error hover:text-light-on-error transition-colors duration-state-change disabled:opacity-40';
+            leftBtn.innerHTML = '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">remove</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Left</span>';
+            leftBtn.addEventListener('click', function () {
+              animateAndRemoveChild(node, 'left');
+            });
+          } else {
+            leftBtn.className = 'inline-flex items-center gap-1 px-gutter-xs py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-variant transition-colors duration-state-change disabled:opacity-40';
+            leftBtn.innerHTML = '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">add</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Left</span>';
+            leftBtn.addEventListener('click', function () {
+              addChild(node, 'left', depth + 1);
+            });
+          }
+
+          // Right child action
+          const rightBtn = document.createElement('button');
+          rightBtn.type = 'button';
+          rightBtn.disabled = !isAuthenticated;
+          if (node.right) {
+            rightBtn.className = 'inline-flex items-center gap-1 px-gutter-xs py-1 rounded border border-light-error-container bg-light-error-container text-light-on-error-container hover:bg-light-error hover:text-light-on-error transition-colors duration-state-change disabled:opacity-40';
+            rightBtn.innerHTML = '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">remove</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Right</span>';
+            rightBtn.addEventListener('click', function () {
+              animateAndRemoveChild(node, 'right');
+            });
+          } else {
+            rightBtn.className = 'inline-flex items-center gap-1 px-gutter-xs py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:bg-light-surface-variant transition-colors duration-state-change disabled:opacity-40';
+            rightBtn.innerHTML = '<span class="material-symbols-outlined text-[14px]" aria-hidden="true">add</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Right</span>';
+            rightBtn.addEventListener('click', function () {
+              addChild(node, 'right', depth + 1);
+            });
+          }
+
+          footer.appendChild(leftBtn);
+          footer.appendChild(rightBtn);
+          article.appendChild(footer);
+        }
+
+        return article;
+      }
+
+      function addChild(parentNode, side, newDepth) {
+        const prefix = activeTreeId === 'virtues' ? 'N-' : 'K-';
+        const newId = prefix + String(++nodeCounter).padStart(2, '0');
+        const isLeaf = newDepth >= 2;
+        parentNode[side] = {
+          id: newId,
+          title: side === 'left' ? 'New Left Insight' : 'New Right Insight',
+          content: 'Click edit to customize this node.',
+          isLeafLocked: isLeaf,
+          left: null,
+          right: null
+        };
+        enteringNodeId = newId;
+        renderAll();
+        showApiToast('POST', '/api/trees/' + activeTreeId + '/nodes/' + newId);
+      }
+
+      function animateAndRemoveChild(parentNode, side) {
+        const child = parentNode[side];
+        if (!child) return;
+        const cardEl = treeLevelsEl.querySelector('[data-node-id="' + child.id + '"]');
+        if (cardEl) {
+          cardEl.classList.remove('animate-node-enter');
+          cardEl.classList.add('animate-node-exit');
+        }
+        setTimeout(function () {
+          parentNode[side] = null;
+          if (editingNodeId === child.id) editingNodeId = null;
+          renderAll();
+          showApiToast('DELETE', '/api/nodes/' + child.id);
+        }, 180);
+      }
+
+      function drawConnectors() {
+        const tree = trees[activeTreeId];
+        const stage = document.getElementById('tree-stage');
+        const stageRect = stage.getBoundingClientRect();
+        connectorsSvg.innerHTML = '';
+
+        function connect(parentNode) {
+          if (!parentNode) return;
+          const parentEl = treeLevelsEl.querySelector('[data-node-id="' + parentNode.id + '"]');
+          if (!parentEl) return;
+          const pRect = parentEl.getBoundingClientRect();
+          const x1 = pRect.left - stageRect.left + pRect.width / 2 + stage.scrollLeft;
+          const y1 = pRect.bottom - stageRect.top;
+
+          ['left', 'right'].forEach(function (side) {
+            const child = parentNode[side];
+            if (!child) return;
+            const childEl = treeLevelsEl.querySelector('[data-node-id="' + child.id + '"]');
+            if (childEl) {
+              const cRect = childEl.getBoundingClientRect();
+              const x2 = cRect.left - stageRect.left + cRect.width / 2 + stage.scrollLeft;
+              const y2 = cRect.top - stageRect.top;
+              const midY = (y1 + y2) / 2;
+
+              const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+              path.setAttribute('d', 'M ' + x1 + ' ' + y1 + ' C ' + x1 + ' ' + midY + ', ' + x2 + ' ' + midY + ', ' + x2 + ' ' + y2);
+              path.setAttribute('fill', 'none');
+              path.setAttribute('stroke', '#BFC8CC');
+              path.setAttribute('stroke-width', '1.5');
+              connectorsSvg.appendChild(path);
+            }
+            connect(child);
+          });
+        }
+        connect(tree.root);
+      }
+
+      function renderTree() {
+        const tree = trees[activeTreeId];
+        activeTitleEl.textContent = tree.name;
+        activeSubtitleEl.textContent = tree.subtitle;
+        treeLevelsEl.innerHTML = '';
+
+        const levels = buildLevels(tree.root);
+        levels.forEach(function (levelItems) {
+          const row = document.createElement('div');
+          row.className = 'flex items-start justify-center gap-gutter-md w-full';
+          levelItems.forEach(function (item) {
+            row.appendChild(createNodeCard(item.node, item.depth));
+          });
+          treeLevelsEl.appendChild(row);
+        });
+
+        requestAnimationFrame(drawConnectors);
+      }
+
+      function renderAuthState() {
+        if (isAuthenticated) {
+          authBadgeEl.className = 'inline-flex items-center px-gutter-xs py-0.5 rounded-full bg-success text-on-success';
+          authBadgeTextEl.textContent = 'JWT Active';
+          authUserEmailEl.textContent = userEmail;
+          authSignedInView.hidden = false;
+          authSignedOutView.hidden = true;
+        } else {
+          authBadgeEl.className = 'inline-flex items-center px-gutter-xs py-0.5 rounded-full bg-light-error-container text-light-on-error-container';
+          authBadgeTextEl.textContent = 'Signed Out';
+          authUserEmailEl.textContent = 'Sign In Required';
+          authSignedInView.hidden = true;
+          authSignedOutView.hidden = false;
+        }
+      }
+
+      function renderAll() {
+        renderAuthState();
+        renderTabs();
+        renderTree();
+      }
+
+      authTriggerEl.addEventListener('click', function () {
+        authModalEl.hidden = false;
+      });
+      closeAuthModalEl.addEventListener('click', function () {
+        authModalEl.hidden = true;
+      });
+      signOutBtn.addEventListener('click', function () {
+        isAuthenticated = false;
+        editingNodeId = null;
+        authModalEl.hidden = true;
+        renderAll();
+      });
+      authSignedOutView.addEventListener('submit', function (e) {
+        e.preventDefault();
+        userEmail = loginEmailInput.value.trim() || 'maya@spiritualtree.io';
+        isAuthenticated = true;
+        authModalEl.hidden = true;
+        renderAll();
+        showApiToast('POST', '/auth/jwt/token');
+      });
+      resetTreeBtn.addEventListener('click', function () {
+        trees[activeTreeId] = cloneTrees(initialTrees[activeTreeId]);
+        editingNodeId = null;
+        enteringNodeId = null;
+        renderAll();
+        showApiToast('GET', '/api/trees/' + activeTreeId + '?reset=true');
+      });
+
+      window.addEventListener('resize', function () {
+        requestAnimationFrame(drawConnectors);
+      });
+
+      renderAll();
+    })();
+  </script>
+
+
+</body></html>

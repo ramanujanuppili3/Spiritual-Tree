@@ -1,0 +1,100 @@
+{
+  "virtues": {
+    "id": "virtues",
+    "name": "Tree of Virtues",
+    "icon": "account_tree",
+    "subtitle": "Balanced binary hierarchy exploring contemplative virtues. Internal nodes support left/right edits; leaf nodes are content-editable only.",
+    "root": {
+      "id": "N-01",
+      "title": "Mindful Awareness",
+      "content": "Root principle of present attention.",
+      "isLeafLocked": false,
+      "left": {
+        "id": "N-02",
+        "title": "Compassion",
+        "content": "Active empathy toward all beings.",
+        "isLeafLocked": false,
+        "left": {
+          "id": "N-04",
+          "title": "Kind Speech",
+          "content": "Words rooted in clarity and care.",
+          "isLeafLocked": true,
+          "left": null,
+          "right": null
+        },
+        "right": {
+          "id": "N-05",
+          "title": "Generosity",
+          "content": "Giving freely without attachment.",
+          "isLeafLocked": true,
+          "left": null,
+          "right": null
+        }
+      },
+      "right": {
+        "id": "N-03",
+        "title": "Equanimity",
+        "content": "Steady balance through change.",
+        "isLeafLocked": false,
+        "left": {
+          "id": "N-06",
+          "title": "Patience",
+          "content": "Calm endurance in difficulty.",
+          "isLeafLocked": true,
+          "left": null,
+          "right": null
+        },
+        "right": {
+          "id": "N-07",
+          "title": "Inner Clarity",
+          "content": "Seeing reality free of distortion.",
+          "isLeafLocked": true,
+          "left": null,
+          "right": null
+        }
+      }
+    }
+  },
+  "knowledge": {
+    "id": "knowledge",
+    "name": "Tree of Knowledge",
+    "icon": "park",
+    "subtitle": "Structured inquiry B-Tree mapping foundational principles to lived contemplation.",
+    "root": {
+      "id": "K-01",
+      "title": "First Principles",
+      "content": "Core axioms of reasoned inquiry.",
+      "isLeafLocked": false,
+      "left": {
+        "id": "K-02",
+        "title": "Empirical Study",
+        "content": "Testing ideas against observation.",
+        "isLeafLocked": false,
+        "left": {
+          "id": "K-04",
+          "title": "Observation",
+          "content": "Direct, unprejudiced measurement.",
+          "isLeafLocked": true,
+          "left": null,
+          "right": null
+        },
+        "right": {
+          "id": "K-05",
+          "title": "Hypothesis",
+          "content": "Falsifiable mental models.",
+          "isLeafLocked": true,
+          "left": null,
+          "right": null
+        }
+      },
+      "right": {
+        "id": "K-03",
+        "title": "Contemplation",
+        "content": "Reflective synthesis of meaning.",
+        "isLeafLocked": true,
+        "left": null,
+        "right": null
+      }
+    }
+  }
+}
